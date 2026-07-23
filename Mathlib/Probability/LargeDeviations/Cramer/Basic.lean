@@ -188,23 +188,20 @@ include hmgf in
 non-negative `t`. That is, `rateFunction X μ a = sup_{t ∈ ℝ⁺} (tx - Λ(t))` -/
 lemma Cramer.rateFunction_eq_iSup_nonneg (a : ℝ) (h_mean : μ[X 0] ≤ a)
     (hbdd : BddAbove (Set.range fun t => t * a - cgf (X 0) μ t)) :
-    rateFunction X μ a = ⨆ t : {(x : ℝ) | 0 ≤ x}, (t : ℝ) * a - cgf (X 0) μ t := by
+    rateFunction X μ a = sSup ((fun t => t * a - cgf (X 0) μ t) '' Set.Ici (0 : ℝ)) := by
   have h_int := Cramer.integrable_of_forall_integrable_exp hmgf
   rw [rateFunction]
-  have : Nonempty {x : ℝ | 0 ≤ x} := ⟨⟨0, by simp⟩⟩
-  have h_bdd_restrict : BddAbove (Set.range fun t : {x : ℝ | 0 ≤ x} =>
-      (t : ℝ) * a - cgf (X 0) μ t) :=
-    let ⟨b, hb⟩ := hbdd
-    ⟨b, fun _ ⟨t, ht⟩ => ht ▸ hb ⟨t.val, rfl⟩⟩
-  refine le_antisymm (ciSup_le fun t => ?_) (ciSup_le fun t => le_ciSup hbdd (t : ℝ))
+  set g : ℝ → ℝ := fun t => t * a - cgf (X 0) μ t with hg
+  have h_bdd : BddAbove (g '' Set.Ici 0) := BddAbove.mono (Set.image_subset_range g _) hbdd
+  have h_ne : (g '' Set.Ici (0 : ℝ)).Nonempty := ⟨g 0, 0, Set.mem_Ici.mpr le_rfl, rfl⟩
+  refine le_antisymm (ciSup_le fun t => ?_) (csSup_le h_ne fun _ ⟨t, _, ht⟩ => ht ▸ le_ciSup hbdd t)
   by_cases ht : 0 ≤ t
-  -- Case 0 ≤ t: It's in the restricted set so the supremum exists by hbdd
-  · exact le_ciSup h_bdd_restrict ⟨t, ht⟩
-  -- Case t < 0: It's bound by the value at t=0, so the supremum is always achievable with 0 ≤ t
-  · calc t * a - cgf (X 0) μ t
-        ≤ 0 := mul_sub_cgf_nonpos_of_neg (X 0) h_int t a (hmgf t) (not_le.mp ht) h_mean
-      _ = (0 : ℝ) * a - cgf (X 0) μ 0 := by simp [cgf_zero]
-      _ ≤ _ := le_ciSup h_bdd_restrict ⟨0, by simp⟩
+  -- Case 0 ≤ t: `g t` lies in the image, so it is bounded by its supremum.
+  · exact le_csSup h_bdd ⟨t, ht, rfl⟩
+  -- Case t < 0: `g t ≤ 0 = g 0`, and `g 0` lies in the image.
+  · calc g t ≤ 0 := mul_sub_cgf_nonpos_of_neg (X 0) h_int t a (hmgf t) (not_le.mp ht) h_mean
+      _ = g 0 := by simp [hg, cgf_zero]
+      _ ≤ _ := le_csSup h_bdd ⟨0, Set.mem_Ici.mpr le_rfl, rfl⟩
 
 include hindep hident hmeas hmgf in
 /-- `M_Sₙ(t) = exp(n · Λ_X₀(t))` -/

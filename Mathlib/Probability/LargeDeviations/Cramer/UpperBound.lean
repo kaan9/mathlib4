@@ -76,36 +76,21 @@ theorem Cramer.limsup_le_neg_rateFunction (a : ℝ) (h_mean : μ[X 0] ≤ a) :
       ENNReal.log (μ {ω | a ≤ (∑ i ∈ Finset.range n, X i ω) / n}))
         atTop ≤ (- rateFunction X μ a : EReal) := by
   by_cases hbdd : BddAbove (Set.range fun t => t * a - cgf (X 0) μ t)
-  · unfold rateFunction
-    set L := limsup (fun n : ℕ => ((1 : ℝ) / (n : ℝ) : EReal) *
+  · set L := limsup (fun n : ℕ => ((1 : ℝ) / (n : ℝ) : EReal) *
         ENNReal.log (μ {ω | a ≤ (∑ i ∈ Finset.range n, X i ω) / n})) atTop
-    set f : {x : ℝ | 0 ≤ x} → ℝ := fun t => t.val * a - cgf (X 0) μ t
-    have h0 : (0 : ℝ) ∈ {x : ℝ | 0 ≤ x} := by simp
-    haveI : Nonempty {x : ℝ | 0 ≤ x} := ⟨⟨0, h0⟩⟩
+    have h_ne : ((fun t => t * a - cgf (X 0) μ t) '' Set.Ici (0 : ℝ)).Nonempty :=
+      ⟨_, 0, Set.mem_Ici.mpr le_rfl, rfl⟩
+    have h_bdd : BddAbove ((fun t => t * a - cgf (X 0) μ t) '' Set.Ici (0 : ℝ)) :=
+      BddAbove.mono (Set.image_subset_range _ _) hbdd
     suffices h : ∀ t : ℝ, 0 ≤ t → L ≤ (-(t * a - cgf (X 0) μ t) : EReal) by
-      calc L
-          ≤ sInf (Set.range fun t : {x : ℝ | 0 ≤ x} => (-(f t) : EReal)) :=
-            le_csInf (Set.range_nonempty _) <| by
-              rintro b ⟨t, rfl⟩; exact h t.val t.property
-        _ = (-(⨆ t : {x : ℝ | 0 ≤ x}, f t) : EReal) := by
-            have h_bdd' : BddAbove (Set.range f) :=
-              let ⟨b, hb⟩ := hbdd
-              ⟨b, fun _ ⟨t, ht⟩ => ht ▸ hb ⟨t.val, rfl⟩⟩
-            have h_ne : (Set.range fun t : {x : ℝ | 0 ≤ x} => -f t).Nonempty :=
-              ⟨-f ⟨0, h0⟩, ⟨0, h0⟩, rfl⟩
-            have h_bdd_neg : BddBelow (Set.range fun t : {x : ℝ | 0 ≤ x} => -f t) := by
-              obtain ⟨B, hB⟩ := h_bdd'
-              exact ⟨-B, fun _ ⟨t, ht⟩ => ht ▸ neg_le_neg (hB ⟨t, rfl⟩)⟩
-            have h_real : sInf (Set.range fun t : {x : ℝ | 0 ≤ x} => -f t) = -(⨆ t, f t) := by
-              rw [show (⨆ t : {x : ℝ | 0 ≤ x}, f t) = sSup (Set.range f) from rfl,
-                ← Real.sInf_neg, ← Set.image_neg_eq_neg, ← Set.range_comp]; rfl
-            rw [show (Set.range fun t : {x : ℝ | 0 ≤ x} => (-(f t) : EReal))
-                  = Real.toEReal '' (Set.range fun t : {x : ℝ | 0 ≤ x} => -f t) by
-                rw [← Set.range_comp]; simp [Function.comp_def, EReal.coe_neg],
-              ← EReal.coe_sInf h_ne h_bdd_neg, h_real, EReal.coe_neg]
-        _ = (- rateFunction X μ a : EReal) := by
-            norm_cast
-            exact congrArg Neg.neg (rateFunction_eq_iSup_nonneg hmgf a h_mean hbdd).symm
+      -- `rateFunction X μ a = sSup S` over the image `S`; flip the sign with `EReal.le_neg`,
+      -- push the coercion through the supremum, and apply `h` to each element of `S`.
+      rw [rateFunction_eq_iSup_nonneg hmgf a h_mean hbdd, EReal.le_neg,
+        EReal.coe_sSup h_ne h_bdd]
+      refine sSup_le fun x hx => ?_
+      obtain ⟨s, ⟨t, ht, rfl⟩, rfl⟩ := hx
+      rw [EReal.le_neg]
+      exact h t ht
     intro t ht
     refine limsup_le_of_le (isCoboundedUnder_le_of_le atTop (fun _ => bot_le))
       (eventually_atTop.mpr ⟨1, fun n hn => ?_⟩)
