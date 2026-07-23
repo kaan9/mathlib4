@@ -74,6 +74,15 @@ scaled log-probabilities are nonpositive). In the lower bound, boundedness is de
 tangent-line argument: `hexposed` provides `t` with `deriv (cgf (X 0) μ) t = a`, and convexity of
 the cgf places every `s * a - cgf (X 0) μ s` below `t * a - cgf (X 0) μ t`.
 
+## TODO
+
+* Weaken or remove the non-degeneracy and exposedness assumptions (`hnondeg`, `hexposed`): the
+  classical Cramér theorem holds without them (in particular for bounded-support variables, where
+  not every `a` is exposed), at the cost of an approximation argument on top of the
+  exponential-tilting proof given here.
+* Weaken the measurability hypotheses to `AEMeasurable`, following the `₀`-lemma pattern of
+  `Mathlib/Probability/Moments/Basic.lean`.
+
 ## References
 
 The statement and its exponential-tilting proof follow Theorem 2.2.3 of
@@ -112,6 +121,7 @@ variable (hindep : iIndepFun X μ)
 -- The random variables Xᵢ are identically distributed.
 variable (hident : ∀ n, IdentDistrib (X n) (X 0) μ μ)
 -- The random variables Xᵢ are measurable.
+-- TODO: weaken to `AEMeasurable` (see the module docstring).
 variable (hmeas : ∀ n, Measurable (X n))
 -- The random variable X₀ has a finite moment generating function for all `t ∈ ℝ`.
 variable (hmgf : ∀ t : ℝ, Integrable (fun ω => Real.exp (t * X 0 ω)) μ)
