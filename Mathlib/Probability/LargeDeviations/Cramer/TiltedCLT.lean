@@ -134,12 +134,17 @@ lemma Cramer.sum_div_mem_Icc_iff_stdPartialSum_mem_Icc (t a δ : ℝ) (n : ℕ) 
   set v := iteratedDeriv 2 (cgf (X 0) μ) t
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hnv : (0 : ℝ) < Real.sqrt (n * v) := Real.sqrt_pos.mpr (by positivity)
-  rw [le_div_iff₀ hn', div_le_iff₀ hn', le_div_iff₀ hnv, div_le_iff₀ hnv]
   have key : Real.sqrt (n / v) * Real.sqrt (n * v) = n := by
     rw [← Real.sqrt_mul (by positivity), show (n / v * (n * v) : ℝ) = n ^ 2 by field_simp,
       Real.sqrt_sq hn'.le]
-  refine ⟨fun ⟨h1, h2⟩ => ⟨by linarith, ?_⟩,
-    fun ⟨h1, h2⟩ => ⟨by linarith, ?_⟩⟩ <;> nlinarith [key]
+  -- Rewrite the upper bound `δ · √(n/v)` as `n·δ / √(n·v)`, sharing the denominator `√(n·v)`.
+  have hbound : δ * Real.sqrt (n / v) = n * δ / Real.sqrt (n * v) := by
+    rw [eq_div_iff hnv.ne', mul_assoc, key, mul_comm δ n]
+  -- Each endpoint is a genuine division-monotonicity equivalence: the lower one reduces both
+  -- sides to `n·a ≤ Sₙ`, the upper one to `Sₙ - n·a ≤ n·δ`.
+  refine and_congr ?_ ?_
+  · rw [le_div_iff₀' hn', le_div_iff₀ hnv, zero_mul, sub_nonneg]
+  · rw [div_le_iff₀' hn', mul_add, ← sub_le_iff_le_add', hbound, div_le_div_iff_of_pos_right hnv]
 
 /-! ### Standardization of a measure on `ℝ`
 
