@@ -53,11 +53,15 @@ fixed set of hypotheses, introduced as `variable`s in each file:
   measurable.
 * `hmgf`: `X₀` has a finite moment-generating function at every `t ∈ ℝ`; equivalently
   `cgf (X 0) μ` is finite and analytic on all of `ℝ`.
-* `hnondeg` (used from `TiltedCLT.lean` on): the cgf has strictly positive second derivative
-  everywhere, i.e. `X₀` is non-degenerate. This is used in the central limit theorem over the
-  tilted measures and, through strict monotonicity of `deriv (cgf (X 0) μ)`, to show that the
-  tilting parameter is nonnegative in the lower bound. (The tangent-line argument itself needs
-  only convexity of the cgf, `convexOn_cgf`, which holds unconditionally.)
+* `hnondeg` (used from `TiltedCLT.lean` on): `X₀` has strictly positive variance under every tilted
+  measure, `0 < Var[X 0; μ.tilted (t * X 0 ·)]`, i.e. `X₀` is non-degenerate. This variance equals
+  the second derivative `Λ''(t) = iteratedDeriv 2 (cgf (X 0) μ) t` of the cgf (by
+  `variance_tilted_mul`, since every `t : ℝ` is interior to the integrability domain), and
+  `Cramer.iteratedDeriv_two_cgf_pos` converts `hnondeg` to that `0 < Λ''(t)` form. It is used in the
+  central limit theorem over the tilted measures and, through strict monotonicity of
+  `deriv (cgf (X 0) μ)`, to show that the tilting parameter is nonnegative in the lower bound. (The
+  tangent-line argument itself needs only convexity of the cgf, `convexOn_cgf`, which holds
+  unconditionally.)
 * `hexposed` (used from `LowerBound.lean` on): every `a` with `μ[X 0] ≤ a` is *exposed*, i.e.
   realized as `deriv (cgf (X 0) μ) t = a` for some `t`.
 

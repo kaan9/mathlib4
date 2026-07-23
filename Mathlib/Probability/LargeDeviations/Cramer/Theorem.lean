@@ -55,7 +55,7 @@ variable (hindep : iIndepFun X μ)
 variable (hident : ∀ n, IdentDistrib (X n) (X 0) μ μ)
 variable (hmeas : ∀ n, Measurable (X n))
 variable (hmgf : ∀ t : ℝ, Integrable (fun ω => Real.exp (t * X 0 ω)) μ)
-variable (hnondeg : ∀ t : ℝ, 0 < iteratedDeriv 2 (cgf (X 0) μ) t)
+variable (hnondeg : ∀ t : ℝ, 0 < Var[X 0; μ.tilted (t * X 0 ·)])
 variable (hexposed : ∀ a : ℝ, μ[X 0] ≤ a → ∃ t, deriv (cgf (X 0) μ) t = a)
 
 /-! ### Lemmas requiring `IsProbabilityMeasure` -/

@@ -43,7 +43,7 @@ variable (hindep : iIndepFun X μ)
 variable (hident : ∀ n, IdentDistrib (X n) (X 0) μ μ)
 variable (hmeas : ∀ n, Measurable (X n))
 variable (hmgf : ∀ t : ℝ, Integrable (fun ω => Real.exp (t * X 0 ω)) μ)
-variable (hnondeg : ∀ t : ℝ, 0 < iteratedDeriv 2 (cgf (X 0) μ) t)
+variable (hnondeg : ∀ t : ℝ, 0 < Var[X 0; μ.tilted (t * X 0 ·)])
 variable (hexposed : ∀ a : ℝ, μ[X 0] ≤ a → ∃ t, deriv (cgf (X 0) μ) t = a)
 
 /-- `0 ≤ t` and `Sₙ/n ∈ [a, a + δ]` implies `exp(-t · n · (a + δ)) ≤ exp(-t · Sₙ)` -/
@@ -286,7 +286,8 @@ private lemma Cramer.deriv_cgf_nonneg_of_integral_le (a : ℝ) (h_mean : μ[X 0]
     0 ≤ t := by
   by_contra! ht_neg
   have h_strict_mono : StrictMono (deriv (cgf (X 0) μ)) :=
-    strictMono_of_deriv_pos fun x => by simpa [iteratedDeriv_succ] using hnondeg x
+    strictMono_of_deriv_pos fun x => by
+      simpa [iteratedDeriv_succ] using iteratedDeriv_two_cgf_pos hmgf hnondeg x
   have := h_strict_mono ht_neg
   rw [ht_deriv, deriv_cgf_zero (mem_interior_integrableExpSet hmgf 0)] at this
   simp at this

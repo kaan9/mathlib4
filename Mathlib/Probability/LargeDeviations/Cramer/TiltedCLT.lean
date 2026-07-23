@@ -72,7 +72,18 @@ variable (hindep : iIndepFun X μ)
 variable (hident : ∀ n, IdentDistrib (X n) (X 0) μ μ)
 variable (hmeas : ∀ n, Measurable (X n))
 variable (hmgf : ∀ t : ℝ, Integrable (fun ω => Real.exp (t * X 0 ω)) μ)
-variable (hnondeg : ∀ t : ℝ, 0 < iteratedDeriv 2 (cgf (X 0) μ) t)
+variable (hnondeg : ∀ t : ℝ, 0 < Var[X 0; μ.tilted (t * X 0 ·)])
+
+include hmgf hnondeg in
+/-- The second derivative `Λ''(t)` of the cumulant-generating function is strictly positive.
+
+This is the non-degeneracy hypothesis `hnondeg` re-expressed in the `iteratedDeriv` form used by
+the CLT proof: `hnondeg` is stated as `0 < Var[X 0; μ.tilted (t * X 0 ·)]`, which equals
+`iteratedDeriv 2 (cgf (X 0) μ) t = Λ''(t)` by `variance_tilted_mul` (every `t : ℝ` lies in the
+interior of the domain by `mem_interior_integrableExpSet hmgf`). -/
+lemma Cramer.iteratedDeriv_two_cgf_pos (t : ℝ) :
+    0 < iteratedDeriv 2 (cgf (X 0) μ) t :=
+  variance_tilted_mul (mem_interior_integrableExpSet hmgf t) ▸ hnondeg t
 
 include hmeas hmgf in
 private lemma Cramer.t_mem_interior_integrableExpSet_id (t : ℝ) :
@@ -166,7 +177,8 @@ include hmeas hmgf hnondeg in
 lemma Cramer.integral_sq_id_stdTiltedLaw (t : ℝ) :
     ∫ x, x ^ 2 ∂(stdTiltedLaw X μ t) = 1 := by
   simp only [stdTiltedLaw]
-  exact integral_sq_id_map_sub_div (hnondeg t) (integral_id_tiltedLaw hmeas hmgf t)
+  exact integral_sq_id_map_sub_div (iteratedDeriv_two_cgf_pos hmgf hnondeg t)
+    (integral_id_tiltedLaw hmeas hmgf t)
     (variance_id_tiltedLaw hmeas hmgf t)
 
 /-! ### Lemmas requiring `μ` to be a probability measure -/
@@ -278,7 +290,7 @@ lemma Cramer.charFun_map_stdPartialSum (t : ℝ) (n : ℕ) (s : ℝ) :
     isProbabilityMeasure_tiltedMeasure hindep hident hmeas hmgf t n
   set m := deriv (cgf (X 0) μ) t
   set v := iteratedDeriv 2 (cgf (X 0) μ) t
-  have hv_ne : Real.sqrt v ≠ 0 := (Real.sqrt_pos.mpr (hnondeg t)).ne'
+  have hv_ne : Real.sqrt v ≠ 0 := (Real.sqrt_pos.mpr (iteratedDeriv_two_cgf_pos hmgf hnondeg t)).ne'
   set Y : ℕ → Ω → ℝ := fun k ω => (X k ω - m) / Real.sqrt v with hY_def
   have hY_meas : ∀ k, Measurable (Y k) := fun _ => by fun_prop
   --  `Z = (√n)⁻¹ * ∑ⁿ Yᵢ`.
@@ -384,7 +396,7 @@ lemma Cramer.eventually_tiltedMeasure_sum_div_mem_Icc_ge (t a δ : ℝ) (hδ : 0
         {ω | (∑ i ∈ Finset.range n, X i ω) / n ∈ Set.Icc a (a + δ)}).toReal := by
   -- Let `v := Λ''(t)`
   set v := iteratedDeriv 2 (cgf (X 0) μ) t with hv_def
-  have hv_pos : 0 < v := hnondeg t
+  have hv_pos : 0 < v := iteratedDeriv_two_cgf_pos hmgf hnondeg t
   haveI hℚ_prob : ∀ n, IsProbabilityMeasure (tiltedMeasure X μ n t) := fun n =>
     isProbabilityMeasure_tiltedMeasure hindep hident hmeas hmgf t n
   have hZ_meas : ∀ n, Measurable (stdPartialSum X μ t n) := fun n => by
@@ -419,7 +431,8 @@ lemma Cramer.eventually_tiltedMeasure_sum_div_mem_Icc_ge (t a δ : ℝ) (hδ : 0
         {ω | (∑ i ∈ Finset.range n, X i ω) / n ∈ Set.Icc a (a + δ)} := by
     ext ω
     simp only [Set.mem_preimage, Set.mem_setOf_eq]
-    rw [sum_div_mem_Icc_iff_stdPartialSum_mem_Icc t a δ n hn_pos (hnondeg t) ht_deriv ω]
+    rw [sum_div_mem_Icc_iff_stdPartialSum_mem_Icc t a δ n hn_pos
+      (iteratedDeriv_two_cgf_pos hmgf hnondeg t) ht_deriv ω]
   -- `[0, M₀] ⊆ [0, M_n]` implies `Zₙ([0, M₀]) ≤ Zₙ([0, M_n])` under `tiltedMeasure`.
   have h_toReal_mono :
       (((tiltedMeasure X μ n t).map (stdPartialSum X μ t n)) (Set.Icc (0 : ℝ) M₀)).toReal ≤
